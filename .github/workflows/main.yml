@@ -1,0 +1,43 @@
+name: Create Windows Instance
+
+on:
+  workflow_dispatch:
+    inputs:
+      instance_purpose:
+        description: 'What are you creating this instance for?'
+        required: false
+        default: 'General Automation'
+
+jobs:
+  create-environment:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Display System Info
+      run: |
+        Write-Host "--- Instance Created Successfully ---"
+        Write-Host "Operating System Details:"
+        Get-ComputerInfo | Select-Object OsName, OsVersion, OsArchitecture
+        Write-Host "-------------------------------------"
+        Write-Host "Purpose of this run: ${{ github.event.inputs.instance_purpose }}"
+      shell: powershell
+
+    - name: Your Custom Automation Script
+      run: |
+        # Put whatever you want the server to actually DO right here.
+        New-Item -Path "C:\" -Name "MyAutomation" -ItemType "directory" -Force
+        Write-Host "Created automation folder at C:\MyAutomation"
+      shell: powershell
+
+    - name: Keep Server Alive
+      run: |
+        Write-Host "=========================================================="
+        Write-Host "Instance created! Keeping it running..."
+        Write-Host "The server will stay active for 2 hours before shutdown."
+        Write-Host "=========================================================="
+        Start-Sleep -Seconds 7200
+      shell: powershell
+      
